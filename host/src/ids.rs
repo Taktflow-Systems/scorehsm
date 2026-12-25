@@ -93,6 +93,6 @@ pub struct LoggingIds;
 
 impl IdsHook for LoggingIds {
     fn on_event(&self, event: IdsEvent) {
-        eprintln!("[scorehsm IDS] {:?}", event);
+        eprintln!("[scorehsm IDS] {event:?}");
     }
 }

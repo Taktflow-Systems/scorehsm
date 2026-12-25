@@ -11,4 +11,4 @@ name = "scorehsm-hil"
 path = "src/main.rs"
 
 [dependencies]
-scorehsm-host = { path = "../host", features = ["hw-backend"] }
+scorehsm-host = { path = "../host", version = "0.1.0", features = ["hw-backend"] }

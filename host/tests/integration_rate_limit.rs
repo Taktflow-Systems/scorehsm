@@ -147,7 +147,7 @@ fn itp_rate_limit_emits_ids_event() {
     }
     impl IdsHook for Recorder {
         fn on_event(&self, event: IdsEvent) {
-            self.events.lock().unwrap().push(format!("{:?}", event));
+            self.events.lock().unwrap().push(format!("{event:?}"));
         }
     }
 

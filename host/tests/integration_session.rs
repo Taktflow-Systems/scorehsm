@@ -24,7 +24,7 @@ struct Recorder {
 
 impl IdsHook for Recorder {
     fn on_event(&self, event: IdsEvent) {
-        self.events.lock().unwrap().push(format!("{:?}", event));
+        self.events.lock().unwrap().push(format!("{event:?}"));
     }
 }
 

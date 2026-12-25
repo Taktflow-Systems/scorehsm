@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Taktflow Systems
 #
-# Dev container image — matches CI exactly (ubuntu-24.04, Rust 1.87.0)
+# Dev container image — matches CI exactly (ubuntu-24.04, Rust 1.88.0)
 # No "works on my machine" — every contributor gets the same environment.
 
 FROM ubuntu:24.04
@@ -33,7 +33,7 @@ WORKDIR /home/$USERNAME
 
 # Install Rust — pinned to same version as rust-toolchain.toml and CI
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y \
-    --default-toolchain 1.87.0 \
+    --default-toolchain 1.88.0 \
     --component rustfmt,clippy,llvm-tools-preview
 
 ENV PATH="/home/$USERNAME/.cargo/bin:${PATH}"

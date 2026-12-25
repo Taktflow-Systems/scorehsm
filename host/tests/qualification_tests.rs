@@ -42,7 +42,7 @@ struct Recorder {
 
 impl IdsHook for Recorder {
     fn on_event(&self, event: IdsEvent) {
-        self.events.lock().unwrap().push(format!("{:?}", event));
+        self.events.lock().unwrap().push(format!("{event:?}"));
     }
 }
 
@@ -326,7 +326,7 @@ fn qt_fsr04d_no_export_opcode() {
         Cmd::Capability,
     ];
     for cmd in &all_cmds {
-        let name = format!("{:?}", cmd);
+        let name = format!("{cmd:?}");
         assert!(
             !name.contains("Export"),
             "no export opcode should exist: {name}"

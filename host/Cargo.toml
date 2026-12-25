@@ -29,7 +29,8 @@ thiserror      = "1"
 x509-cert      = { version = "0.2", optional = true }
 
 # Post-quantum (software only)
-pqcrypto-dilithium = { version = "0.5", optional = true }
+# avx2 off: its verifier accepts non-conforming signatures (RUSTSEC-2026-0593).
+pqcrypto-dilithium = { version = "0.5", optional = true, default-features = false, features = ["std", "neon"] }
 pqcrypto-kyber     = { version = "0.8", optional = true }
 pqcrypto-traits    = { version = "0.3", optional = true }
 

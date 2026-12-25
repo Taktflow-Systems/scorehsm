@@ -46,6 +46,9 @@
 //! # Then power-cycle and re-flash with non-TZ memory.x build
 //! ```
 
+#[cfg(feature = "trustzone")]
+use cortex_m::peripheral::sau::{SauRegion, SauRegionAttribute};
+
 /// Configure the SAU for the TrustZone partition.
 ///
 /// Sets up 3 SAU regions:
@@ -62,31 +65,23 @@
 /// NS code runs. Incorrect SAU configuration can lock the device.
 #[cfg(feature = "trustzone")]
 pub unsafe fn configure_sau() {
-    let sau = cortex_m::peripheral::SAU::ptr();
+    let region = |base_address, limit_address, attribute| SauRegion {
+        base_address,
+        limit_address,
+        attribute,
+    };
+    let regions = [
+        // Region 0: Flash NS partition — Non-Secure, non-callable
+        region(0x0806_4000, 0x0807_FFFF, SauRegionAttribute::NonSecure),
+        // Region 1: SRAM1 — Non-Secure, non-callable (defense-in-depth)
+        region(0x2000_0000, 0x2002_FFFF, SauRegionAttribute::NonSecure),
+        // Region 2: NSC gateway — Non-Secure Callable (veneer table)
+        region(0x0C06_0000, 0x0C06_3FFF, SauRegionAttribute::NonSecureCallable),
+    ];
 
-    // Disable SAU before configuring
-    (*sau).ctrl.modify(|r| r & !0x1); // ENABLE = 0
-
-    // Helper: write a SAU region
-    // RBAR: base address (must be 32-byte aligned)
-    // RLAR: limit = end-1, bits[1:0] = {NSC, ENABLE}
-    macro_rules! sau_region {
-        ($n:expr, $base:expr, $limit:expr, $nsc:expr) => {
-            (*sau).rnr.write($n);
-            (*sau).rbar.write($base);
-            (*sau).rlar.write(($limit & !0x1F) | ($nsc << 1) | 0x1);
-        };
-    }
-
-    // Region 0: Flash NS partition — Non-Secure, non-callable
-    sau_region!(0, 0x0806_4000, 0x0807_FFFF, 0);
-    // Region 1: SRAM1 — Non-Secure, non-callable (defense-in-depth)
-    sau_region!(1, 0x2000_0000, 0x2002_FFFF, 0);
-    // Region 2: NSC gateway — Non-Secure Callable (veneer table)
-    sau_region!(2, 0x0C06_0000, 0x0C06_3FFF, 1);
-
-    // Enable SAU: all regions not covered by SAU default to Secure
-    (*sau).ctrl.modify(|r| r | 0x1); // ENABLE = 1
+    // init() disables the SAU, writes the regions and enables it.
+    // On error the SAU stays disabled, which verify_tz_active() reports.
+    let _ = cortex_m::Peripherals::steal().SAU.init(&regions);
 
     // Note: GTZC MPCBB2 (SRAM2 block-based protection) defaults to all-Secure
     // after reset with TZEN=1. Locking MPCBB2 to prevent runtime modification
@@ -101,10 +96,8 @@ pub unsafe fn configure_sau() {
 /// call succeeded and wasn't faulted by the hardware).
 #[cfg(feature = "trustzone")]
 pub fn verify_tz_active() -> bool {
-    unsafe {
-        let sau = cortex_m::peripheral::SAU::ptr();
-        (*sau).ctrl.read() & 0x1 != 0
-    }
+    // CTRL is at offset 0; the PAC keeps its bit getters private.
+    unsafe { core::ptr::read_volatile(cortex_m::peripheral::SAU::PTR.cast::<u32>()) & 0x1 != 0 }
 }
 
 // ── NSC Veneer Table ────────────────────────────────────────────────────────

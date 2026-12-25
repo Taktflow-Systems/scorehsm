@@ -126,7 +126,7 @@ mod sha2_sanity {
         // Verify with multiple NIST test vectors to pinpoint if "abc" expected or impl is wrong
         // SHA-256("") = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         let empty = sha256_ref(b"");
-        eprintln!("SHA-256(\"\")   = {:02x?}", empty);
+        eprintln!("SHA-256(\"\")   = {empty:02x?}");
         let empty_expected = [
             0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14, 0x9a, 0xfb, 0xf4, 0xc8, 0x99, 0x6f,
             0xb9, 0x24, 0x27, 0xae, 0x41, 0xe4, 0x64, 0x9b, 0x93, 0x4c, 0xa4, 0x95, 0x99, 0x1b,
@@ -137,7 +137,7 @@ mod sha2_sanity {
         // SHA-256("The quick brown fox jumps over the lazy dog")
         // = d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592
         let fox = sha256_ref(b"The quick brown fox jumps over the lazy dog");
-        eprintln!("SHA-256(fox)  = {:02x?}", fox);
+        eprintln!("SHA-256(fox)  = {fox:02x?}");
         let fox_expected = [
             0xd7, 0xa8, 0xfb, 0xb3, 0x07, 0xd7, 0x80, 0x94, 0x69, 0xca, 0x9a, 0xbc, 0xb0, 0x08,
             0x2e, 0x4f, 0x8d, 0x56, 0x51, 0xe4, 0x6d, 0x3c, 0xdb, 0x76, 0x2d, 0x02, 0xd0, 0xbf,
@@ -148,7 +148,7 @@ mod sha2_sanity {
         // SHA-256("abc") = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
         // Verified: OpenSSL, .NET SHA256, sha2 Rust crate all agree on this value
         let abc = sha256_ref(b"abc");
-        eprintln!("SHA-256(abc)  = {:02x?}", abc);
+        eprintln!("SHA-256(abc)  = {abc:02x?}");
         let abc_expected = [
             0xba, 0x78, 0x16, 0xbf, 0x8f, 0x01, 0xcf, 0xea, 0x41, 0x41, 0x40, 0xde, 0x5d, 0xae,
             0x22, 0x23, 0xb0, 0x03, 0x61, 0xa3, 0x96, 0x17, 0x7a, 0x9c, 0xb4, 0x10, 0xff, 0x61,
@@ -162,7 +162,7 @@ mod sha2_sanity {
         use sha2::{Digest, Sha256};
         let mut out = [0u8; 32];
         out.copy_from_slice(&Sha256::digest(b"abc"));
-        eprintln!("sha2 abc: {:02x?}", out);
+        eprintln!("sha2 abc: {out:02x?}");
         let ref_out = sha256_ref(b"abc");
         assert_eq!(out, ref_out, "sha2 crate differs from inline ref impl");
     }
@@ -174,9 +174,9 @@ mod sha2_sanity {
         let rotr6 = x.rotate_right(6);
         let rotr11 = x.rotate_right(11);
         let rotr25 = x.rotate_right(25);
-        eprintln!("ROTR(0x510e527f, 6)  = {:#010x}", rotr6);
-        eprintln!("ROTR(0x510e527f, 11) = {:#010x}", rotr11);
-        eprintln!("ROTR(0x510e527f, 25) = {:#010x}", rotr25);
+        eprintln!("ROTR(0x510e527f, 6)  = {rotr6:#010x}");
+        eprintln!("ROTR(0x510e527f, 11) = {rotr11:#010x}");
+        eprintln!("ROTR(0x510e527f, 25) = {rotr25:#010x}");
         eprintln!("XOR: {:#010x}", rotr6 ^ rotr11 ^ rotr25);
         // 0x510e527f in binary: bits [31:0] rotated right 6 = (0x510e527f >> 6) | (0x510e527f << 26)
         let manual_rotr6 = x.rotate_right(6);
