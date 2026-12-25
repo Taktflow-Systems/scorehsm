@@ -2,13 +2,22 @@
 # https://embarkstudios.github.io/cargo-deny/
 
 [advisories]
-vulnerability = "deny"
-unmaintained = "warn"
+version = 2
 yanked = "warn"
-notice = "warn"
+ignore = [
+    # crypto-bigint 0.5 timing variability. Fixed only in 0.7.6+, which needs the p256 0.14 migration.
+    { id = "RUSTSEC-2026-0387", reason = "p256 0.13 requires crypto-bigint 0.5; no patched 0.5 release" },
+    # No patched release. The affected AVX2 code is not built: host/Cargo.toml disables the avx2 feature.
+    { id = "RUSTSEC-2026-0593", reason = "avx2 feature of pqcrypto-dilithium is disabled" },
+    # Unmaintained PQClean bindings (optional pqc feature). Moving to ML-DSA/ML-KEM crates changes the algorithms.
+    { id = "RUSTSEC-2024-0380", reason = "pqcrypto-dilithium unmaintained; replacement is pqcrypto-mldsa" },
+    { id = "RUSTSEC-2024-0381", reason = "pqcrypto-kyber unmaintained; replacement is pqcrypto-mlkem" },
+    { id = "RUSTSEC-2026-0162", reason = "pqcrypto-traits unmaintained; needed by the two crates above" },
+    { id = "RUSTSEC-2026-0163", reason = "pqcrypto-internals unmaintained; needed by the two crates above" },
+]
 
 [licenses]
-unlicensed = "deny"
+version = 2
 allow = [
     "Apache-2.0",
     "MIT",
@@ -19,7 +28,9 @@ allow = [
     "Unicode-DFS-2016",
     "Zlib",
 ]
-copyleft = "deny"
+
+# serialport (hw-backend only) is used unmodified; MPL-2.0 is file-level copyleft.
+exceptions = [{ crate = "serialport", allow = ["MPL-2.0"] }]
 
 [bans]
 multiple-versions = "warn"

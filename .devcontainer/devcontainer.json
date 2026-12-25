@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Taktflow Systems
 //
 // Dev Container — guarantees every contributor uses the same toolchain.
-// Matches CI (ubuntu-24.04, Rust 1.87.0) exactly.
+// Matches CI (ubuntu-24.04, Rust 1.88.0) exactly.
 //
 // Usage: VS Code → "Reopen in Container" / GitHub Codespaces / JetBrains
 {

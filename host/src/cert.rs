@@ -186,8 +186,7 @@ mod certs_impl {
             };
             if !verify_cert_signature(&chain[i], &issuer_key)? {
                 return Err(HsmError::CryptoFail(format!(
-                    "certificate {} signature verification failed",
-                    i
+                    "certificate {i} signature verification failed"
                 )));
             }
         }

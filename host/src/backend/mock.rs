@@ -458,8 +458,7 @@ mod tests {
         let result = mock.init();
         assert!(
             matches!(result, Err(HsmError::CrcMismatch)),
-            "expected CrcMismatch, got {:?}",
-            result
+            "expected CrcMismatch, got {result:?}"
         );
     }
 
@@ -474,8 +473,7 @@ mod tests {
         let result = mock.init();
         assert!(
             matches!(result, Err(HsmError::ProtocolError)),
-            "expected ProtocolError, got {:?}",
-            result
+            "expected ProtocolError, got {result:?}"
         );
     }
 
@@ -490,8 +488,7 @@ mod tests {
         let result = mock.init();
         assert!(
             matches!(result, Err(HsmError::Timeout)),
-            "expected Timeout, got {:?}",
-            result
+            "expected Timeout, got {result:?}"
         );
     }
 
@@ -506,8 +503,7 @@ mod tests {
         let result = mock.init();
         assert!(
             matches!(result, Err(HsmError::HardwareFault)),
-            "expected HardwareFault, got {:?}",
-            result
+            "expected HardwareFault, got {result:?}"
         );
     }
 
@@ -535,8 +531,7 @@ mod tests {
         let result = mock.aes_gcm_decrypt(handle, &params, &ct, &bad_tag);
         assert!(
             matches!(result, Err(HsmError::AuthenticationFailed)),
-            "expected AuthenticationFailed, got {:?}",
-            result
+            "expected AuthenticationFailed, got {result:?}"
         );
     }
 
@@ -549,8 +544,7 @@ mod tests {
         let result = mock.key_derive(base, b"", KeyType::HmacSha256);
         assert!(
             matches!(result, Err(HsmError::InvalidArgument)),
-            "expected InvalidArgument, got {:?}",
-            result
+            "expected InvalidArgument, got {result:?}"
         );
     }
 

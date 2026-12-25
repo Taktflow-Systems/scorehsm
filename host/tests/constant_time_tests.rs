@@ -132,40 +132,23 @@ fn aes_gcm_tag_comparison_is_constant_time() {
     let first_all_drift = (first_mean - all_mean).abs() / max_mean2 * 100.0;
 
     eprintln!("── AES-GCM tag comparison constant-time evidence ──");
-    eprintln!(
-        "  First byte wrong: mean={:.0}ns  CV={:.1}%",
-        first_mean, first_cv
-    );
-    eprintln!(
-        "  Last  byte wrong: mean={:.0}ns  CV={:.1}%",
-        last_mean, last_cv
-    );
-    eprintln!(
-        "  All  bytes wrong: mean={:.0}ns  CV={:.1}%",
-        all_mean, all_cv
-    );
-    eprintln!("  First↔Last drift: {:.1}%", first_last_drift);
-    eprintln!("  First↔All  drift: {:.1}%", first_all_drift);
+    eprintln!("  First byte wrong: mean={first_mean:.0}ns  CV={first_cv:.1}%");
+    eprintln!("  Last  byte wrong: mean={last_mean:.0}ns  CV={last_cv:.1}%");
+    eprintln!("  All  bytes wrong: mean={all_mean:.0}ns  CV={all_cv:.1}%");
+    eprintln!("  First↔Last drift: {first_last_drift:.1}%");
+    eprintln!("  First↔All  drift: {first_all_drift:.1}%");
 
     // Key assertion: a sequential byte-by-byte comparison would show
     // first_mean << last_mean (early exit on byte 0 vs checking all 16).
     // Constant-time (ct_eq) makes them equal within noise.
     assert!(
         first_last_drift < MAX_DRIFT_PERCENT,
-        "First↔Last timing drift {:.1}% exceeds {}% — possible non-CT tag comparison!\n\
-         first={:.0}ns last={:.0}ns",
-        first_last_drift,
-        MAX_DRIFT_PERCENT,
-        first_mean,
-        last_mean,
+        "First↔Last timing drift {first_last_drift:.1}% exceeds {MAX_DRIFT_PERCENT}% — possible non-CT tag comparison!\n\
+         first={first_mean:.0}ns last={last_mean:.0}ns",
     );
     assert!(
         first_all_drift < MAX_DRIFT_PERCENT,
-        "First↔All timing drift {:.1}% exceeds {}% — possible non-CT tag comparison!\n\
-         first={:.0}ns all={:.0}ns",
-        first_all_drift,
-        MAX_DRIFT_PERCENT,
-        first_mean,
-        all_mean,
+        "First↔All timing drift {first_all_drift:.1}% exceeds {MAX_DRIFT_PERCENT}% — possible non-CT tag comparison!\n\
+         first={first_mean:.0}ns all={all_mean:.0}ns",
     );
 }

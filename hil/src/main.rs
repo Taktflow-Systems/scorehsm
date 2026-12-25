@@ -31,7 +31,7 @@ fn main() {
 
     println!("scorehsm HIL test suite");
     println!("=======================");
-    println!("Device: {}", port);
+    println!("Device: {port}");
     println!();
 
     let mut passed = 0u32;
@@ -41,11 +41,11 @@ fn main() {
     print!("[HIL-IVG-01] USB device identity (VID=f055 PID=4853) ... ");
     match test_ivg_01() {
         Ok(msg) => {
-            println!("PASSED  {}", msg);
+            println!("PASSED  {msg}");
             passed += 1;
         }
         Err(e) => {
-            println!("FAILED  {}", e);
+            println!("FAILED  {e}");
             failed += 1;
         }
     }
@@ -53,7 +53,7 @@ fn main() {
     // ── Init hardware backend ────────────────────────────────────────────────
     let mut backend = HardwareBackend::new(port);
     if let Err(e) = backend.init() {
-        eprintln!("FATAL: cannot initialise HardwareBackend: {}", e);
+        eprintln!("FATAL: cannot initialise HardwareBackend: {e}");
         process::exit(2);
     }
     println!("[init] HardwareBackend ready\n");
@@ -62,11 +62,11 @@ fn main() {
     print!("[HIL-TIG-05] 1000x AES-GCM encrypt+decrypt ... ");
     match test_tig_05(&mut backend) {
         Ok(msg) => {
-            println!("PASSED  {}", msg);
+            println!("PASSED  {msg}");
             passed += 1;
         }
         Err(e) => {
-            println!("FAILED  {}", e);
+            println!("FAILED  {e}");
             failed += 1;
         }
     }
@@ -75,11 +75,11 @@ fn main() {
     print!("[HIL-RNG-01] 1 MB TRNG entropy (>= 7.99 bits/byte) ... ");
     match test_rng_01(&mut backend) {
         Ok(msg) => {
-            println!("PASSED  {}", msg);
+            println!("PASSED  {msg}");
             passed += 1;
         }
         Err(e) => {
-            println!("FAILED  {}", e);
+            println!("FAILED  {e}");
             failed += 1;
         }
     }
@@ -99,10 +99,10 @@ fn main() {
 
 fn test_ivg_01() -> Result<String, String> {
     let usb_dir = "/sys/bus/usb/devices";
-    let entries = fs::read_dir(usb_dir).map_err(|e| format!("cannot read {}: {}", usb_dir, e))?;
+    let entries = fs::read_dir(usb_dir).map_err(|e| format!("cannot read {usb_dir}: {e}"))?;
 
     for entry in entries {
-        let entry = entry.map_err(|e| format!("readdir: {}", e))?;
+        let entry = entry.map_err(|e| format!("readdir: {e}"))?;
         let path = entry.path();
 
         let vid_path = path.join("idVendor");
@@ -135,7 +135,7 @@ fn test_tig_05(backend: &mut HardwareBackend) -> Result<String, String> {
     // Generate AES-256 key on hardware
     let handle = backend
         .key_generate(KeyType::Aes256)
-        .map_err(|e| format!("key_generate: {}", e))?;
+        .map_err(|e| format!("key_generate: {e}"))?;
 
     let start = Instant::now();
     let mut verified = 0u32;
@@ -155,12 +155,12 @@ fn test_tig_05(backend: &mut HardwareBackend) -> Result<String, String> {
         // Encrypt on hardware
         let (ct, tag) = backend
             .aes_gcm_encrypt(handle, &params, &pt)
-            .map_err(|e| format!("encrypt #{}: {}", i, e))?;
+            .map_err(|e| format!("encrypt #{i}: {e}"))?;
 
         // Decrypt on hardware
         let dec = backend
             .aes_gcm_decrypt(handle, &params, &ct, &tag)
-            .map_err(|e| format!("decrypt #{}: {}", i, e))?;
+            .map_err(|e| format!("decrypt #{i}: {e}"))?;
 
         // Verify byte-exact match
         if dec != pt {
@@ -179,7 +179,7 @@ fn test_tig_05(backend: &mut HardwareBackend) -> Result<String, String> {
     // Delete key
     backend
         .key_delete(handle)
-        .map_err(|e| format!("key_delete: {}", e))?;
+        .map_err(|e| format!("key_delete: {e}"))?;
 
     Ok(format!(
         "({}/{} verified, {:.1}s)",
@@ -200,7 +200,7 @@ fn test_rng_01(backend: &mut HardwareBackend) -> Result<String, String> {
     const CHUNK: usize = 256;
 
     let tmp_path = "/tmp/scorehsm-trng.bin";
-    let mut file = fs::File::create(tmp_path).map_err(|e| format!("create {}: {}", tmp_path, e))?;
+    let mut file = fs::File::create(tmp_path).map_err(|e| format!("create {tmp_path}: {e}"))?;
 
     let start = Instant::now();
     let mut collected = 0usize;
@@ -210,8 +210,8 @@ fn test_rng_01(backend: &mut HardwareBackend) -> Result<String, String> {
         let mut buf = vec![0u8; want];
         backend
             .random(&mut buf)
-            .map_err(|e| format!("random at byte {}: {}", collected, e))?;
-        file.write_all(&buf).map_err(|e| format!("write: {}", e))?;
+            .map_err(|e| format!("random at byte {collected}: {e}"))?;
+        file.write_all(&buf).map_err(|e| format!("write: {e}"))?;
         collected += want;
     }
     drop(file);
@@ -221,7 +221,7 @@ fn test_rng_01(backend: &mut HardwareBackend) -> Result<String, String> {
     let output = Command::new("ent")
         .arg(tmp_path)
         .output()
-        .map_err(|e| format!("failed to run ent: {} (is ent installed?)", e))?;
+        .map_err(|e| format!("failed to run ent: {e} (is ent installed?)"))?;
 
     if !output.status.success() {
         return Err(format!("ent exited with {}", output.status));
@@ -233,10 +233,7 @@ fn test_rng_01(backend: &mut HardwareBackend) -> Result<String, String> {
     let entropy = parse_entropy(&stdout)?;
 
     if entropy < 7.99 {
-        return Err(format!(
-            "entropy {:.6} < 7.99 bits/byte\n{}",
-            entropy, stdout
-        ));
+        return Err(format!("entropy {entropy:.6} < 7.99 bits/byte\n{stdout}"));
     }
 
     // Clean up temp file
