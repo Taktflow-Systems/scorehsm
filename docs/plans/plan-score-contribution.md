@@ -10,7 +10,7 @@ License: Apache-2.0 (SPDX: Apache-2.0)
 
 ## 1. Ground Truth — What Exists in the SCORE Repo
 
-Cloned at: `C:\Users\andao\AppData\Local\Temp\eclipse-contrib\baselibs\`
+Cloned at: a local working copy of `eclipse-score/baselibs`
 
 ```
 score/crypto/
